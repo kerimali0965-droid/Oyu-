@@ -1,0 +1,553 @@
+index.html<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Tansiyoncu 3D Mobile</title>
+<style>
+  body { margin: 0; overflow: hidden; background: black; touch-action: none; }
+  #ui {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    color: white;
+    font-family: Arial;
+    font-size: 16px;
+  }
+  #bar {
+    width: 100%;
+    height: 20px;
+    background: #444;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  #fill {
+    height: 100%;
+    width: 0%;
+    background: lime;
+  }
+  #pumpBtn {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 60px;
+    background: red;
+    color: white;
+    font-size: 20px;
+    border-radius: 30px;
+    text-align: center;
+    line-height: 60px;
+    user-select: none;
+  }
+</style>
+</head>
+<body>
+
+<div id="ui">
+  <div>Basınç: <span id="pressure">0</span></div>
+  <div id="bar"><div id="fill"></div></div>
+  <div>Skor: <span id="score">0</span></div>
+</div>
+
+<div id="pumpBtn">POMPA</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+/* SAHNE */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+
+/* KAMERA */
+const camera = new THREE.PerspectiveCamera(70, innerWidth/innerHeight, 0.1, 100);
+camera.position.set(0, 6, 10);
+
+/* RENDER */
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+
+/* IŞIK */
+scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+const light = new THREE.DirectionalLight(0xffffff, 0.6);
+light.position.set(5,10,5);
+scene.add(light);
+
+/* ZEMİN */
+const floor = new THREE.Mesh(
+  new THREE.BoxGeometry(20,1,20),
+  new THREE.MeshStandardMaterial({color:0xdddddd})
+);
+floor.position.y = -1;
+scene.add(floor);
+
+/* MASA */
+const table = new THREE.Mesh(
+  new THREE.BoxGeometry(6,1,4),
+  new THREE.MeshStandardMaterial({color:0x8b4513})
+);
+table.position.y = 0;
+scene.add(table);
+
+/* KOL */
+const arm = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.5,0.5,3,16),
+  new THREE.MeshStandardMaterial({color:0xffccaa})
+);
+arm.rotation.z = Math.PI / 2;
+arm.position.set(0,1,0);
+scene.add(arm);
+
+/* MANŞON */
+const cuff = new THREE.Mesh(
+  new THREE.TorusGeometry(0.6,0.2,16,32),
+  new THREE.MeshStandardMaterial({color:0x222222})
+);
+cuff.position.set(0,1,0);
+scene.add(cuff);
+
+/* OYUN DEĞİŞKENLERİ */
+let pressure = 0;
+let score = 0;
+let pumping = false;
+
+/* UI */
+const pText = document.getElementById("pressure");
+const fill = document.getElementById("fill");
+const scoreText = document.getElementById("score");
+const pumpBtn = document.getElementById("pumpBtn");
+
+/* DOKUNMATİK */
+pumpBtn.addEventListener("touchstart", e => {
+  e.preventDefault();
+  pumping = true;
+});
+pumpBtn.addEventListener("touchend", e => {
+  e.preventDefault();
+  pumping = false;
+});
+
+/* PC DESTEĞİ */
+pumpBtn.addEventListener("mousedown", ()=> pumping = true);
+pumpBtn.addEventListener("mouseup", ()=> pumping = false);
+
+/* OYUN LOOP */
+function animate(){
+  requestAnimationFrame(animate);
+
+  if(pumping){
+    pressure += 0.7;
+  } else {
+    pressure -= 0.35;
+  }
+
+  pressure = Math.max(0, pressure);
+
+  if(pressure > 120){
+    alert("💥 Fazla bastın! Manşon patladı!");
+    pressure = 0;
+    score = 0;
+  }
+
+  if(pressure >= 80 && pressure <= 90){
+    score++;
+    pressure = 0;
+  }
+
+  cuff.scale.set(
+    1 + pressure * 0.003,
+    1 + pressure * 0.003,
+    1
+  );
+
+  pText.textContent = Math.floor(pressure);
+  fill.style.width = Math.min(pressure,120)/120*100 + "%";
+  scoreText.textContent = score;
+
+  camera.lookAt(0,1,0);
+  renderer.render(scene, camera);
+}
+
+animate();
+
+/* RESPONSIVE */
+window.addEventListener("resize",()=>{
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Tansiyoncu 3D Mobile</title>
+<style>
+  body { margin: 0; overflow: hidden; background: black; touch-action: none; }
+  #ui {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    color: white;
+    font-family: Arial;
+    font-size: 16px;
+  }
+  #bar {
+    width: 100%;
+    height: 20px;
+    background: #444;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  #fill {
+    height: 100%;
+    width: 0%;
+    background: lime;
+  }
+  #pumpBtn {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 60px;
+    background: red;
+    color: white;
+    font-size: 20px;
+    border-radius: 30px;
+    text-align: center;
+    line-height: 60px;
+    user-select: none;
+  }
+</style>
+</head>
+<body>
+
+<div id="ui">
+  <div>Basınç: <span id="pressure">0</span></div>
+  <div id="bar"><div id="fill"></div></div>
+  <div>Skor: <span id="score">0</span></div>
+</div>
+
+<div id="pumpBtn">POMPA</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+/* SAHNE */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+
+/* KAMERA */
+const camera = new THREE.PerspectiveCamera(70, innerWidth/innerHeight, 0.1, 100);
+camera.position.set(0, 6, 10);
+
+/* RENDER */
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+
+/* IŞIK */
+scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+const light = new THREE.DirectionalLight(0xffffff, 0.6);
+light.position.set(5,10,5);
+scene.add(light);
+
+/* ZEMİN */
+const floor = new THREE.Mesh(
+  new THREE.BoxGeometry(20,1,20),
+  new THREE.MeshStandardMaterial({color:0xdddddd})
+);
+floor.position.y = -1;
+scene.add(floor);
+
+/* MASA */
+const table = new THREE.Mesh(
+  new THREE.BoxGeometry(6,1,4),
+  new THREE.MeshStandardMaterial({color:0x8b4513})
+);
+table.position.y = 0;
+scene.add(table);
+
+/* KOL */
+const arm = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.5,0.5,3,16),
+  new THREE.MeshStandardMaterial({color:0xffccaa})
+);
+arm.rotation.z = Math.PI / 2;
+arm.position.set(0,1,0);
+scene.add(arm);
+
+/* MANŞON */
+const cuff = new THREE.Mesh(
+  new THREE.TorusGeometry(0.6,0.2,16,32),
+  new THREE.MeshStandardMaterial({color:0x222222})
+);
+cuff.position.set(0,1,0);
+scene.add(cuff);
+
+/* OYUN DEĞİŞKENLERİ */
+let pressure = 0;
+let score = 0;
+let pumping = false;
+
+/* UI */
+const pText = document.getElementById("pressure");
+const fill = document.getElementById("fill");
+const scoreText = document.getElementById("score");
+const pumpBtn = document.getElementById("pumpBtn");
+
+/* DOKUNMATİK */
+pumpBtn.addEventListener("touchstart", e => {
+  e.preventDefault();
+  pumping = true;
+});
+pumpBtn.addEventListener("touchend", e => {
+  e.preventDefault();
+  pumping = false;
+});
+
+/* PC DESTEĞİ */
+pumpBtn.addEventListener("mousedown", ()=> pumping = true);
+pumpBtn.addEventListener("mouseup", ()=> pumping = false);
+
+/* OYUN LOOP */
+function animate(){
+  requestAnimationFrame(animate);
+
+  if(pumping){
+    pressure += 0.7;
+  } else {
+    pressure -= 0.35;
+  }
+
+  pressure = Math.max(0, pressure);
+
+  if(pressure > 120){
+    alert("💥 Fazla bastın! Manşon patladı!");
+    pressure = 0;
+    score = 0;
+  }
+
+  if(pressure >= 80 && pressure <= 90){
+    score++;
+    pressure = 0;
+  }
+
+  cuff.scale.set(
+    1 + pressure * 0.003,
+    1 + pressure * 0.003,
+    1
+  );
+
+  pText.textContent = Math.floor(pressure);
+  fill.style.width = Math.min(pressure,120)/120*100 + "%";
+  scoreText.textContent = score;
+
+  camera.lookAt(0,1,0);
+  renderer.render(scene, camera);
+}
+
+animate();
+
+/* RESPONSIVE */
+window.addEventListener("resize",()=>{
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Tansiyoncu 3D Mobile</title>
+<style>
+  body { margin: 0; overflow: hidden; background: black; touch-action: none; }
+  #ui {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    color: white;
+    font-family: Arial;
+    font-size: 16px;
+  }
+  #bar {
+    width: 100%;
+    height: 20px;
+    background: #444;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  #fill {
+    height: 100%;
+    width: 0%;
+    background: lime;
+  }
+  #pumpBtn {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 60px;
+    background: red;
+    color: white;
+    font-size: 20px;
+    border-radius: 30px;
+    text-align: center;
+    line-height: 60px;
+    user-select: none;
+  }
+</style>
+</head>
+<body>
+
+<div id="ui">
+  <div>Basınç: <span id="pressure">0</span></div>
+  <div id="bar"><div id="fill"></div></div>
+  <div>Skor: <span id="score">0</span></div>
+</div>
+
+<div id="pumpBtn">POMPA</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+/* SAHNE */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+
+/* KAMERA */
+const camera = new THREE.PerspectiveCamera(70, innerWidth/innerHeight, 0.1, 100);
+camera.position.set(0, 6, 10);
+
+/* RENDER */
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+
+/* IŞIK */
+scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+const light = new THREE.DirectionalLight(0xffffff, 0.6);
+light.position.set(5,10,5);
+scene.add(light);
+
+/* ZEMİN */
+const floor = new THREE.Mesh(
+  new THREE.BoxGeometry(20,1,20),
+  new THREE.MeshStandardMaterial({color:0xdddddd})
+);
+floor.position.y = -1;
+scene.add(floor);
+
+/* MASA */
+const table = new THREE.Mesh(
+  new THREE.BoxGeometry(6,1,4),
+  new THREE.MeshStandardMaterial({color:0x8b4513})
+);
+table.position.y = 0;
+scene.add(table);
+
+/* KOL */
+const arm = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.5,0.5,3,16),
+  new THREE.MeshStandardMaterial({color:0xffccaa})
+);
+arm.rotation.z = Math.PI / 2;
+arm.position.set(0,1,0);
+scene.add(arm);
+
+/* MANŞON */
+const cuff = new THREE.Mesh(
+  new THREE.TorusGeometry(0.6,0.2,16,32),
+  new THREE.MeshStandardMaterial({color:0x222222})
+);
+cuff.position.set(0,1,0);
+scene.add(cuff);
+
+/* OYUN DEĞİŞKENLERİ */
+let pressure = 0;
+let score = 0;
+let pumping = false;
+
+/* UI */
+const pText = document.getElementById("pressure");
+const fill = document.getElementById("fill");
+const scoreText = document.getElementById("score");
+const pumpBtn = document.getElementById("pumpBtn");
+
+/* DOKUNMATİK */
+pumpBtn.addEventListener("touchstart", e => {
+  e.preventDefault();
+  pumping = true;
+});
+pumpBtn.addEventListener("touchend", e => {
+  e.preventDefault();
+  pumping = false;
+});
+
+/* PC DESTEĞİ */
+pumpBtn.addEventListener("mousedown", ()=> pumping = true);
+pumpBtn.addEventListener("mouseup", ()=> pumping = false);
+
+/* OYUN LOOP */
+function animate(){
+  requestAnimationFrame(animate);
+
+  if(pumping){
+    pressure += 0.7;
+  } else {
+    pressure -= 0.35;
+  }
+
+  pressure = Math.max(0, pressure);
+
+  if(pressure > 120){
+    alert("💥 Fazla bastın! Manşon patladı!");
+    pressure = 0;
+    score = 0;
+  }
+
+  if(pressure >= 80 && pressure <= 90){
+    score++;
+    pressure = 0;
+  }
+
+  cuff.scale.set(
+    1 + pressure * 0.003,
+    1 + pressure * 0.003,
+    1
+  );
+
+  pText.textContent = Math.floor(pressure);
+  fill.style.width = Math.min(pressure,120)/120*100 + "%";
+  scoreText.textContent = score;
+
+  camera.lookAt(0,1,0);
+  renderer.render(scene, camera);
+}
+
+animate();
+
+/* RESPONSIVE */
+window.addEventListener("resize",()=>{
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+
+</body>
+</html>
